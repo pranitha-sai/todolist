@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Day — To-do list</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">✿ <span>little day</span></a>
+      <span class="date-label" id="today"></span>
+    </header>
+
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">A LITTLE SPACE FOR YOUR PLANS</p>
+        <h1>Make today<br><em>count.</em></h1>
+        <p class="subtext">One small step at a time. You've got this! ♡</p>
+      </div>
+      <div class="flower-art" aria-hidden="true">✿</div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card"><span class="stat-icon">☁</span><div><strong>{{ total }}</strong><small>total tasks</small></div></div>
+      <div class="stat-card"><span class="stat-icon">♡</span><div><strong>{{ done }}</strong><small>completed</small></div></div>
+      <div class="progress-card">
+        <div class="progress-heading"><span>YOUR LITTLE PROGRESS</span><b>{{ (done / total * 100)|round|int if total else 0 }}%</b></div>
+        <div class="progress-track"><span style="width: {{ (done / total * 100) if total else 0 }}%"></span></div>
+        <small>Every task you finish is a win.</small>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <aside class="composer card">
+        <div class="section-heading"><div><p class="eyebrow">GET IT OUT OF YOUR HEAD</p><h2>Add a task</h2></div><span class="sparkle">✧</span></div>
+        <form action="{{ url_for('add_task') }}" method="POST" class="task-form">
+          <label for="title">What needs doing?</label>
+          <input id="title" name="title" maxlength="160" placeholder="e.g. Finish Python practice..." required>
+          <label for="notes">A little note <span>(optional)</span></label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Add some details..."></textarea>
+          <div class="form-row">
+            <div><label for="category">Category</label><select id="category" name="category"><option>Personal</option><option>Study</option><option>Work</option><option>Health</option></select></div>
+            <div><label for="priority">Priority</label><select id="priority" name="priority"><option>Normal</option><option>High</option><option>Low</option></select></div>
+          </div>
+          <label for="due_date">Due date <span>(optional)</span></label>
+          <input id="due_date" name="due_date" type="date">
+          <button class="primary-btn" type="submit">＋ Add to my day</button>
+        </form>
+      </aside>
+
+      <section class="tasks-area">
+        <div class="tasks-title"><div><p class="eyebrow">YOUR CHECKLIST</p><h2>Today's tasks <span>✧</span></h2></div><span class="count-pill">{{ tasks|length }} items</span></div>
+        <nav class="filters">
+          <a class="{{ 'selected' if filter_by == 'all' else '' }}" href="{{ url_for('index', filter='all', category=category) }}">All</a>
+          <a class="{{ 'selected' if filter_by == 'active' else '' }}" href="{{ url_for('index', filter='active', category=category) }}">To do</a>
+          <a class="{{ 'selected' if filter_by == 'completed' else '' }}" href="{{ url_for('index', filter='completed', category=category) }}">Done</a>
+          <select aria-label="Filter by category" onchange="location.href='/?filter={{ filter_by }}&category='+this.value">
+            <option value="all" {{ 'selected' if category == 'all' else '' }}>All categories</option>
+            {% for c in ['Personal','Study','Work','Health'] %}<option value="{{ c }}" {{ 'selected' if category == c else '' }}>{{ c }}</option>{% endfor %}
+          </select>
+        </nav>
+
+        <div class="task-list">
+          {% for task in tasks %}
+          <article class="task-item {{ 'is-done' if task.completed else '' }}">
+            <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="POST">
+              <button class="check-btn" aria-label="Toggle task completion" title="Mark complete">{{ '✓' if task.completed else '' }}</button>
+            </form>
+            <div class="task-info">
+              <h3>{{ task.title }}</h3>
+              {% if task.notes %}<p>{{ task.notes }}</p>{% endif %}
+              <div class="task-meta">
+                <span class="category-tag">{{ task.category }}</span>
+                <span class="priority {{ task.priority|lower }}">{{ task.priority }} priority</span>
+                {% if task.due_date %}<span>♡ {{ task.due_date.strftime('%b %d') }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="task-actions">
+              <button class="icon-btn edit-trigger" type="button" title="Edit task"
+                data-id="{{ task.id }}" data-title="{{ task.title|e }}" data-notes="{{ task.notes|e }}"
+                data-category="{{ task.category }}" data-priority="{{ task.priority }}"
+                data-due="{{ task.due_date.isoformat() if task.due_date else '' }}">✎</button>
+              <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" onsubmit="return confirm('Delete this task?')">
+                <button class="icon-btn delete-btn" title="Delete task">×</button>
+              </form>
+            </div>
+          </article>
+          {% else %}
+          <div class="empty-state"><div>☁️</div><h3>Your list is looking lovely and clear.</h3><p>Add a task when you're ready!</p></div>
+          {% endfor %}
+        </div>
+      </section>
+    </section>
+    <footer>made with care <span>♡</span> take it one day at a time</footer>
+  </main>
+
+  <dialog id="editDialog" class="edit-dialog">
+    <form id="editForm" method="POST">
+      <div class="section-heading"><div><p class="eyebrow">MAKE A CHANGE</p><h2>Edit task</h2></div><button type="button" class="icon-btn" id="closeDialog">×</button></div>
+      <label>Task title</label><input name="title" id="editTitle" required maxlength="160">
+      <label>Notes</label><textarea name="notes" id="editNotes" rows="3"></textarea>
+      <div class="form-row"><div><label>Category</label><select name="category" id="editCategory"><option>Personal</option><option>Study</option><option>Work</option><option>Health</option></select></div><div><label>Priority</label><select name="priority" id="editPriority"><option>Normal</option><option>High</option><option>Low</option></select></div></div>
+      <label>Due date</label><input type="date" name="due_date" id="editDue">
+      <button class="primary-btn">Save changes</button>
+    </form>
+  </dialog>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
