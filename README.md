@@ -1,87 +1,91 @@
-# todolist
-Day planning using todo list
-# Little Day — Cute Flask To-do App
+# Little Day – To-do List 
 
-A simple, classic and cute task manager built with Python Flask, SQLite, HTML, CSS and JavaScript.
+### Day planning using a simple to-do list
 
-## Features
-- Add, edit and delete tasks
-- Mark tasks as completed
-- Filter by active/completed status
-- Filter by category
-- Set priority and optional due date
-- Dashboard counts and completion progress
-- Responsive layout for desktop and mobile
-- JSON API endpoint at `/api/tasks`
+Little Day is a simple task management project I built using Python Flask. I created this application to make daily task planning easier and to keep track of the things I need to complete.
 
-## Tech stack
-- Backend: Python, Flask, Flask-SQLAlchemy
-- Database: SQLite
-- Frontend: HTML, CSS, JavaScript
-- Templates: Jinja2
+## What I Built
 
-## Run locally
+- Add new tasks for daily activities.
+- Edit tasks whenever I need to make changes.
+- Delete tasks that are no longer needed.
+- Mark tasks as completed.
+- Separate pending and completed tasks.
+- Organize tasks into different categories.
+- Set priorities and due dates.
+- View task counts and overall progress.
 
-1. Install Python 3.7 or newer (this project uses compatible pinned package versions).
-2. Open this folder in VS Code.
-3. Create and activate a virtual environment:
+## Technologies I Used
 
-   Windows:
-   ```bash
-   py -m venv .venv
-   .venv\Scripts\activate
-   ```
+- Python 3.12
+- Flask
+- HTML
+- CSS
+- JavaScript
+- SQLite
+- Jinja2
 
-   macOS/Linux:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+## Project Setup
 
-4. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+To run this project on your system, follow these steps.
 
-5. Start the app:
-   ```bash
-   python app.py
-   ```
-
-6. Open http://127.0.0.1:5000 in your browser.
-
-The SQLite database is created automatically on first run.
-
-## API
-- `GET /api/tasks` — returns all tasks as JSON.
-
-## Suggested Git workflow
-```bash
-git init
-git add .
-git commit -m "Build Little Day task manager"
-```
-
-Create an empty GitHub repository named `little-day-todo`, then connect it:
+**1. Clone my repository**
 
 ```bash
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/little-day-todo.git
-git push -u origin main
+git clone YOUR-REPOSITORY-URL
+cd little-day-todo
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username.
+**2. Create a virtual environment**
 
-## Project structure
+```bash
+py -3.12 -m venv .venv
+```
+
+**3. Activate the environment**
+
+```bash
+.venv\Scripts\activate
+```
+
+**4. Install the required packages**
+
+```bash
+pip install -r requirements.txt
+```
+
+**5. Run the application**
+
+```bash
+python app.py
+```
+
+Now open your browser and visit:
+
+http://127.0.0.1:5000
+
+## Project Structure
+
 ```text
-cute_todo_app/
+little-day-todo/
+│
 ├── app.py
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
+│
 ├── templates/
 │   └── index.html
+│
 └── static/
     ├── style.css
     └── app.js
 ```
+
+## What I Learned
+
+While building this project, I got practical experience with Flask, connecting a database, handling user inputs, performing CRUD operations, and using Git and GitHub to manage my project.
+
+---
+
+**Little Day** – A small project to make everyday planning a little easier. ♡
